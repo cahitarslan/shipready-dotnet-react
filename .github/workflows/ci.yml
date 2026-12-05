@@ -1,0 +1,82 @@
+# Project CI for the dotnet-react stack pack, built from .shipready/ci/ci.template.yml.
+# Make "ci-ok" (the last job below) the ONLY required status check in branch protection or the
+# ruleset for the default branch. It fails when any job it needs failed or was cancelled.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security:
+    uses: ./.github/workflows/shipready-security.yml
+    permissions:
+      contents: read
+    with:
+      # Built and scanned with Trivy image (HIGH/CRITICAL fail).
+      dockerfile: "Dockerfile"
+
+  build-test:
+    name: build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      SHIPREADY_REQUIRE_COMMAND: "1"
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Toolchain setup (stack pack dotnet-react). SDK version comes from global.json.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/packages.lock.json', '.config/dotnet-tools.json') }}
+      - name: Restore (lock files must match)
+        run: |
+          dotnet tool restore
+          dotnet restore App.slnx --locked-mode
+          npm ci --prefix web --no-audit --no-fund
+      - name: Build
+        run: bash .shipready/scripts/run-project-command.sh build
+      - name: Lint
+        run: bash .shipready/scripts/run-project-command.sh lint
+      - name: Test
+        # Integration tests start PostgreSQL with Testcontainers (Docker is on the runner).
+        run: bash .shipready/scripts/run-project-command.sh test
+      - name: No pending EF Core model changes
+        run: dotnet ef migrations has-pending-model-changes --project src/App.Infrastructure --startup-project src/App.Api
+
+  ci-ok:
+    name: ci-ok
+    if: ${{ always() }}
+    needs: [security, build-test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Fail when any needed job failed or was cancelled
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          echo "At least one required job failed or was cancelled."
+          exit 1
+      - name: All needed jobs passed
+        run: echo "ok"

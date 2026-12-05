@@ -1,0 +1,64 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.{cs,csproj,props,targets,slnx}]
+indent_size = 4
+
+[*.cs]
+indent_size = 4
+csharp_style_namespace_declarations = file_scoped:warning
+dotnet_diagnostic.IDE0161.severity = warning
+csharp_prefer_braces = when_multiline:suggestion
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
+dotnet_diagnostic.IDE0040.severity = warning
+csharp_using_directive_placement = outside_namespace:warning
+dotnet_sort_system_directives_first = true
+
+# AnalysisLevel is latest-all, so every CA rule is a build error. Each rule turned off below says why.
+
+# CA1515 (make public types internal): the solution is split into layer assemblies plus a test
+# assembly; types cross those boundaries, and InternalsVisibleTo on every project adds noise
+# without making the deployed service safer.
+dotnet_diagnostic.CA1515.severity = none
+
+# CA2007 (ConfigureAwait): ASP.NET Core has no SynchronizationContext, so ConfigureAwait(false)
+# changes nothing here and only clutters the code.
+dotnet_diagnostic.CA2007.severity = none
+
+# CA1062 (validate public arguments for null): nullable reference types are enabled and warnings
+# are errors, so null flows are already checked at compile time.
+dotnet_diagnostic.CA1062.severity = none
+
+# CA1303 (literals as localized parameters): the service has no localization; messages are
+# English problem details and log templates.
+dotnet_diagnostic.CA1303.severity = none
+
+[**/Migrations/*.cs]
+generated_code = true
+
+[tests/**.cs]
+# CA1707 (no underscores in identifiers): test names are sentences that read as the control they
+# prove, e.g. Unauthenticated_request_returns_401.
+dotnet_diagnostic.CA1707.severity = none
+# CA2234 (pass Uri instead of string): relative string URLs keep HTTP tests readable; the client
+# base address is a Uri already.
+dotnet_diagnostic.CA2234.severity = none
+# CA2100 (review SQL for user input): tests send fixed SQL literals to prove database grants;
+# no input reaches them. Production code uses EF Core and FromSql with parameters.
+dotnet_diagnostic.CA2100.severity = none
+
+[*.{json,yml,yaml,md,ts,tsx,js,mjs,css,html}]
+indent_size = 2
+
+[*.ps1]
+indent_size = 4
+
+[*.md]
+trim_trailing_whitespace = false

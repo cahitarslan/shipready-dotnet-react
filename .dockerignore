@@ -1,0 +1,17 @@
+**/bin/
+**/obj/
+**/TestResults/
+web/node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+secrets/
+.env
+.env.*
+.git/
+.github/
+.claude/
+.shipready/
+tests/
+docs/
+**/*.md

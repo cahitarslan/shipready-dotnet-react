@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The domain depends on nothing but the base class library (checked by ArchitectureTests). -->
+  <PropertyGroup>
+    <RootNamespace>App.Domain</RootNamespace>
+  </PropertyGroup>
+</Project>

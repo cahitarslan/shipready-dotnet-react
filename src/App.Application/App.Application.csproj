@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Use cases and the ports they need. No EF Core, no ASP.NET Core (checked by ArchitectureTests). -->
+  <PropertyGroup>
+    <RootNamespace>App.Application</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\App.Domain\App.Domain.csproj" />
+  </ItemGroup>
+</Project>

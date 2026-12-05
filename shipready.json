@@ -1,0 +1,33 @@
+{
+  "commands": {
+    "install": "dotnet tool restore && dotnet restore App.slnx && npm ci --prefix web --no-audit --no-fund",
+    "build": "dotnet build App.slnx && npm --prefix web run build",
+    "lint": "dotnet format App.slnx --verify-no-changes && npm --prefix web run lint",
+    "test": "dotnet test --solution App.slnx && npm --prefix web test"
+  },
+  "controls": {
+    "SR-02": { "test": "App_refuses_to_start_without_the_database_password_secret", "file": "tests/App.Tests/Configuration/SecretConfigurationTests.cs" },
+    "SR-03": { "test": "SR03_built_bundle_contains_no_credentials", "file": "web/src/security/bundle.test.ts" },
+    "SR-04": { "test": "Every_protected_endpoint_returns_401_without_credentials_or_with_a_static_key", "file": "tests/App.Tests/Security/AuthenticationTests.cs" },
+    "SR-05": { "test": "Tampered_foreign_purpose_and_expired_session_cookies_are_rejected", "file": "tests/App.Tests/Security/AuthenticationTests.cs" },
+    "SR-06": { "test": "User_without_admin_role_gets_403_on_admin_endpoint", "file": "tests/App.Tests/Security/AuthorizationTests.cs" },
+    "SR-07": { "test": "User_cannot_read_or_change_another_users_account", "file": "tests/App.Tests/Security/AuthorizationTests.cs" },
+    "SR-08": { "test": "Invalid_input_is_rejected_with_400", "file": "tests/App.Tests/Accounts/ValidationTests.cs" },
+    "SR-10": { "test": "Failure_injected_mid_transfer_leaves_every_balance_unchanged", "file": "tests/App.Tests/Accounts/TransferTests.cs" },
+    "SR-11": { "test": "Parallel_transfers_never_overdraw_the_balance", "file": "tests/App.Tests/Accounts/TransferTests.cs" },
+    "SR-12": { "test": "Exceeding_the_per_user_limit_returns_429_with_retry_after", "file": "tests/App.Tests/Security/RateLimitTests.cs" },
+    "SR-13": { "test": "Http_is_redirected_and_https_responses_send_hsts", "file": "tests/App.Tests/Security/TransportAndHeaderTests.cs" },
+    "SR-14": { "test": "Responses_carry_security_headers", "file": "tests/App.Tests/Security/TransportAndHeaderTests.cs" },
+    "SR-15": { "test": "Api_docs_return_404_in_production", "file": "tests/App.Tests/Security/TransportAndHeaderTests.cs" },
+    "SR-16": { "test": "Unexpected_error_returns_generic_problem_with_trace_id_only", "file": "tests/App.Tests/Security/ErrorAndLoggingTests.cs" },
+    "SR-17": { "test": "Operation_writes_audit_record_with_acting_user", "file": "tests/App.Tests/Auditing/AuditTests.cs" },
+    "SR-18": { "test": "Logs_hold_no_credentials_and_neutralize_line_breaks", "file": "tests/App.Tests/Security/ErrorAndLoggingTests.cs" },
+    "SR-23": { "test": "Readiness_reflects_database_availability", "file": "tests/App.Tests/HealthTests.cs" }
+  },
+  "notApplicable": {},
+  "manual": {
+    "SR-24": "Record a run here: docker compose stop api during in-flight requests; Shutdown:TimeoutSeconds=30 (appsettings.json), stop_grace_period 40s (compose.yaml)",
+    "SR-25": "Record the dated restore drill here (link to the runbook and the date)",
+    "SR-26": "Record the rollback runbook and rehearsal date here; migrations are reversed with dotnet ef database update <previous> or kept backward compatible"
+  }
+}
