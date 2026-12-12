@@ -21,7 +21,7 @@ RUN dotnet restore src/App.Api/App.Api.csproj --locked-mode
 COPY src/ src/
 RUN dotnet publish src/App.Api/App.Api.csproj --configuration Release --no-restore --output /app
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble-chiseled@sha256:9ff147edbb811d8943cef69d05ede5b54f1420e90e3485e2a09150b7ebc0a832 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-noble-chiseled@sha256:2721816bf06e13da5a162a9e3ee759ae475697f75730e25cca647976034896e0 AS final
 WORKDIR /app
 COPY --from=build /app ./
 COPY --from=web /web/dist ./wwwroot
